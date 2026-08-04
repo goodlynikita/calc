@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор пособий, POSOBIYARU</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --blue:#1B4F9B;
+  --blue2:#2563EB;
+  --blue-lt:#EFF6FF;
+  --blue-mid:#BFDBFE;
+  --blue-dk:#0F2D6B;
+  --dark:#0D1117;
+  --body:#1F2937;
+  --gray:#6B7280;
+  --gray-lt:#F3F4F6;
+  --white:#FFFFFF;
+  --green:#16A34A;
+  --green-lt:#DCFCE7;
+  --orange:#D97706;
+  --orange-lt:#FEF3C7;
+  --red:#DC2626;
+  --red-lt:#FEE2E2;
+  --radius:16px;
+}
+
+html{scroll-behavior:smooth;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:#F0F4FA;
+  color:var(--body);
+  min-height:100vh;
+  line-height:1.6;
+}
+
+/* ── PAGE SHELL ── */
+.page{max-width:560px;margin:0 auto;padding:20px 16px 60px;}
+
+/* ── TOP BAR ── */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 0 20px;
+}
+.logo{font-size:13px;font-weight:800;color:var(--blue);letter-spacing:0.5px;}
+.logo span{opacity:0.5;font-weight:400;}
+.tg-link{
+  display:flex;align-items:center;gap:6px;
+  background:var(--blue);color:white;text-decoration:none;
+  padding:7px 14px;border-radius:50px;font-size:12px;font-weight:700;
+  transition:transform .15s,opacity .15s;
+}
+.tg-link:hover{opacity:.9;transform:translateY(-1px);}
+
+/* ── HERO ── */
+.hero{
+  background:linear-gradient(135deg,var(--blue-dk) 0%,var(--blue) 60%,var(--blue2) 100%);
+  border-radius:20px;padding:28px 24px 24px;color:white;margin-bottom:20px;
+  position:relative;overflow:hidden;
+}
+.hero::after{
+  content:'';position:absolute;top:-40px;right:-40px;
+  width:180px;height:180px;border-radius:50%;
+  background:rgba(255,255,255,0.05);
+}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);
+  border-radius:50px;padding:4px 12px;font-size:11px;font-weight:600;
+  text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px;
+  position:relative;
+}
+.hero h1{font-size:22px;font-weight:900;line-height:1.2;margin-bottom:8px;position:relative;}
+.hero h1 em{font-style:normal;color:#93C5FD;}
+.hero p{font-size:13.5px;opacity:0.82;position:relative;max-width:360px;}
+.hero-stats{
+  display:flex;gap:20px;margin-top:18px;padding-top:16px;
+  border-top:1px solid rgba(255,255,255,0.15);position:relative;
+}
+.hst{text-align:center;}
+.hst-num{font-size:18px;font-weight:900;line-height:1;}
+.hst-lbl{font-size:10px;opacity:0.65;margin-top:2px;}
+
+/* ── PROGRESS ── */
+.progress-wrap{margin-bottom:20px;}
+.progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.progress-title{font-size:13px;font-weight:700;color:var(--gray);}
+.progress-step{font-size:12px;color:var(--blue);font-weight:700;}
+.progress-bar{height:6px;background:#DDE4EE;border-radius:10px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--blue2));border-radius:10px;transition:width .4s cubic-bezier(.4,0,.2,1);}
+
+/* ── CARD ── */
+.card{
+  background:white;border-radius:var(--radius);
+  box-shadow:0 2px 12px rgba(15,45,107,0.08);
+  padding:22px;margin-bottom:14px;
+  animation:cardIn .3s ease both;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+.card-label{
+  font-size:10.5px;font-weight:700;text-transform:uppercase;
+  letter-spacing:0.6px;color:var(--blue);margin-bottom:8px;
+}
+.card h2{font-size:17px;font-weight:800;color:var(--dark);margin-bottom:6px;line-height:1.3;}
+.card .hint{font-size:12.5px;color:var(--gray);margin-bottom:16px;}
+
+/* ── OPTIONS ── */
+.options{display:flex;flex-direction:column;gap:8px;}
+.opt{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 15px;border-radius:12px;
+  border:2px solid #E5E7EB;background:white;
+  cursor:pointer;transition:all .15s;font-size:14px;font-weight:500;color:var(--body);
+  text-align:left;width:100%;
+}
+.opt:hover{border-color:var(--blue-mid);background:var(--blue-lt);}
+.opt.selected{border-color:var(--blue);background:var(--blue-lt);color:var(--blue);font-weight:700;}
+.opt-icon{font-size:20px;flex-shrink:0;width:28px;text-align:center;}
+.opt-check{
+  margin-left:auto;width:20px;height:20px;border-radius:50%;
+  border:2px solid #D1D5DB;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  transition:all .15s;
+}
+.opt.selected .opt-check{background:var(--blue);border-color:var(--blue);}
+.opt.selected .opt-check::after{content:'✓';font-size:11px;color:white;font-weight:900;}
+
+/* multi-select */
+.opt.multi.selected{border-color:var(--blue);background:var(--blue-lt);}
+.opt.multi .opt-check{border-radius:5px;}
+.opt.multi.selected .opt-check{background:var(--blue);border-color:var(--blue);}
+
+/* ── INPUT ── */
+.input-group{margin-bottom:12px;}
+.input-label{font-size:13px;font-weight:600;color:var(--body);margin-bottom:6px;display:block;}
+.input-row{position:relative;}
+.input-field{
+  width:100%;padding:12px 48px 12px 14px;
+  border:2px solid #E5E7EB;border-radius:12px;
+  font-size:15px;color:var(--dark);background:white;
+  transition:border-color .15s;outline:none;
+}
+.input-field:focus{border-color:var(--blue);}
+.input-suffix{
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  font-size:13px;color:var(--gray);font-weight:600;
+}
+.region-select{
+  width:100%;padding:12px 14px;
+  border:2px solid #E5E7EB;border-radius:12px;
+  font-size:14px;color:var(--dark);background:white;
+  transition:border-color .15s;outline:none;cursor:pointer;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;
+  padding-right:36px;
+}
+.region-select:focus{border-color:var(--blue);}
+
+/* ── NAV BUTTONS ── */
+.nav{display:flex;gap:10px;margin-top:18px;}
+.btn-back{
+  flex:0 0 auto;padding:13px 18px;border-radius:12px;
+  border:2px solid #E5E7EB;background:white;
+  font-size:14px;font-weight:700;color:var(--gray);cursor:pointer;
+  transition:all .15s;
+}
+.btn-back:hover{border-color:#D1D5DB;color:var(--body);}
+.btn-next{
+  flex:1;padding:13px;border-radius:12px;
+  background:var(--blue);color:white;border:none;
+  font-size:14px;font-weight:800;cursor:pointer;
+  transition:all .15s;
+}
+.btn-next:hover{background:var(--blue2);}
+.btn-next:disabled{background:#9CA3AF;cursor:not-allowed;}
+
+/* ── RESULT ── */
+.result-hero{
+  background:linear-gradient(135deg,var(--blue-dk),var(--blue));
+  border-radius:20px;padding:24px;color:white;margin-bottom:14px;
+  position:relative;overflow:hidden;
+}
+.result-hero::before{content:'';position:absolute;bottom:-30px;right:-30px;width:150px;height:150px;background:rgba(255,255,255,0.05);border-radius:50%;}
+.result-hero h2{font-size:15px;font-weight:700;opacity:0.8;margin-bottom:4px;position:relative;}
+.result-total{font-size:36px;font-weight:900;line-height:1;position:relative;margin-bottom:6px;}
+.result-total em{font-style:normal;color:#93C5FD;}
+.result-note{font-size:12px;opacity:0.7;position:relative;}
+
+.benefits{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+.benefit{
+  background:white;border-radius:14px;
+  box-shadow:0 2px 10px rgba(15,45,107,0.06);
+  padding:14px 16px;display:flex;align-items:center;gap:12px;
+}
+.benefit-icon{font-size:22px;flex-shrink:0;}
+.benefit-info{flex:1;}
+.benefit-name{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:1px;}
+.benefit-desc{font-size:11.5px;color:var(--gray);}
+.benefit-amount{font-size:15px;font-weight:900;color:var(--blue);white-space:nowrap;}
+.benefit.unavail{opacity:0.45;}
+.benefit.unavail .benefit-amount{color:var(--gray);font-size:12px;}
+.benefit-badge{
+  display:inline-block;padding:2px 7px;border-radius:50px;font-size:10px;font-weight:700;margin-left:6px;
+}
+.badge-green{background:var(--green-lt);color:var(--green);}
+.badge-orange{background:var(--orange-lt);color:var(--orange);}
+
+/* ── COURSES ── */
+.courses-header{
+  font-size:13px;font-weight:800;color:var(--dark);
+  margin-bottom:10px;display:flex;align-items:center;gap:8px;
+}
+.courses-header::after{content:'';flex:1;height:1px;background:#E5E7EB;}
+
+.courses{display:flex;flex-direction:column;gap:8px;margin-bottom:20px;}
+.course{
+  background:white;border-radius:12px;
+  box-shadow:0 2px 8px rgba(15,45,107,0.06);
+  padding:13px 14px;display:flex;align-items:center;gap:12px;
+  border-left:3px solid var(--blue);
+  animation:cardIn .3s ease both;
+}
+.course:nth-child(2){animation-delay:.05s;}
+.course:nth-child(3){animation-delay:.1s;}
+.course:nth-child(4){animation-delay:.15s;}
+.course:nth-child(5){animation-delay:.2s;}
+.course-num{
+  width:30px;height:30px;border-radius:9px;background:var(--blue-lt);
+  color:var(--blue);font-size:12px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.course-body{flex:1;}
+.course-title{font-size:13px;font-weight:700;color:var(--dark);}
+.course-tag{font-size:11px;color:var(--blue);margin-top:2px;}
+.course-reason{font-size:11px;color:var(--gray);margin-top:2px;}
+.course-icon{font-size:18px;flex-shrink:0;}
+
+/* ── CTA BUTTONS ── */
+.cta-group{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.cta-main{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  background:var(--blue);color:white;text-decoration:none;
+  padding:15px;border-radius:14px;font-size:15px;font-weight:800;
+  transition:all .15s;border:none;cursor:pointer;width:100%;
+}
+.cta-main:hover{background:var(--blue2);transform:translateY(-1px);}
+.cta-alt{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  background:white;color:var(--blue);text-decoration:none;
+  padding:14px;border-radius:14px;font-size:14px;font-weight:700;
+  border:2px solid var(--blue-mid);transition:all .15s;
+}
+.cta-alt:hover{border-color:var(--blue);background:var(--blue-lt);}
+.cta-restart{
+  text-align:center;font-size:12.5px;color:var(--gray);
+  cursor:pointer;text-decoration:underline;margin-top:6px;
+  display:block;
+}
+.cta-restart:hover{color:var(--blue);}
+
+/* ── FOOTER ── */
+.footer-note{
+  text-align:center;font-size:11px;color:var(--gray);
+  padding-top:16px;border-top:1px solid #E5E7EB;line-height:1.5;
+}
+
+/* ── ALERT ── */
+.alert{
+  display:flex;gap:9px;align-items:flex-start;
+  padding:11px 14px;border-radius:10px;font-size:12.5px;
+  margin-bottom:12px;
+}
+.alert.blue{background:var(--blue-lt);border-left:3px solid var(--blue);}
+.alert.orange{background:var(--orange-lt);border-left:3px solid var(--orange);}
+.alert p{color:var(--body);margin:0;}
+
+/* ── HIDDEN ── */
+.hidden{display:none!important;}
+
+@media(max-width:400px){
+  .hero h1{font-size:19px;}
+  .result-total{font-size:28px;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="logo">POSOBIYARU <span>· Елена Кравцова</span></div>
+    <a href="https://t.me/ElenaKravtsova28?text=Здравствуйте%21%20Хочу%20записаться%20на%20консультацию" target="_blank" class="tg-link">💬 Консультация</a>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-tag">⚡ Бесплатный расчёт</div>
+    <h1>Узнайте, какие пособия <em>положены вашей семье</em></h1>
+    <p>5 вопросов, и вы узнаете точные суммы и что нужно сделать, чтобы их получить</p>
+    <div class="hero-stats">
+      <div class="hst"><div class="hst-num">40%</div><div class="hst-lbl">семей теряют деньги</div></div>
+      <div class="hst"><div class="hst-num">до 18 371 ₽</div><div class="hst-lbl">на ребёнка/мес</div></div>
+      <div class="hst"><div class="hst-num">350 000 ₽</div><div class="hst-lbl">по соцконтракту</div></div>
+    </div>
+  </div>
+
+  <!-- QUIZ CONTAINER -->
+  <div id="quiz">
+
+    <!-- PROGRESS -->
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-header">
+        <span class="progress-title" id="progressTitle">Вопрос 1 из 5</span>
+        <span class="progress-step" id="progressPct">20%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:20%"></div></div>
+    </div>
+
+    <!-- STEP 1: Дети -->
+    <div class="step-screen" id="step1">
+      <div class="card">
+        <div class="card-label">Шаг 1</div>
+        <h2>Есть ли у вас дети до 17 лет?</h2>
+        <div class="hint">Включая новорождённых и детей в любом возрасте до 17 лет</div>
+        <div class="options">
+          <button class="opt" data-val="0" onclick="selectOpt(this,'q1')">
+            <span class="opt-icon">🚫</span> Нет детей до 17 лет
+            <span class="opt-check"></span>
+          </button>
+          <button class="opt" data-val="1" onclick="selectOpt(this,'q1')">
+            <span class="opt-icon">👶</span> 1 ребёнок
+            <span class="opt-check"></span>
+          </button>
+          <button class="opt" data-val="2" onclick="selectOpt(this,'q1')">
+            <span class="opt-icon">👧👦</span> 2 ребёнка
+            <span class="opt-check"></span>
+          </button>
+          <button class="opt" data-val="3" onclick="selectOpt(this,'q1')">
+            <span class="opt-icon">👨‍👩‍👧‍👦</span> 3 ребёнка и более
+            <span class="opt-check"></span>
+          </button>
+        </div>
+        <div class="nav">
+          <button class="btn-next" id="next1" onclick="goStep(2)" disabled>Продолжить →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: Доход и регион -->
+    <div class="step-screen hidden" id="step2">
+      <div class="card">
+        <div class="card-label">Шаг 2</div>
+        <h2>Укажите данные о доходе и регионе</h2>
+        <div class="hint">Указывайте среднемесячный доход всей семьи до вычета налогов</div>
+
+        <div class="input-group">
+          <label class="input-label">Общий доход семьи в месяц</label>
+          <div class="input-row">
+            <input type="number" class="input-field" id="income" placeholder="50 000" oninput="checkStep2()">
+            <span class="input-suffix">₽</span>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Количество человек в семье</label>
+          <div class="input-row">
+            <input type="number" class="input-field" id="family_size" placeholder="4" min="1" max="15" oninput="checkStep2()">
+            <span class="input-suffix">чел.</span>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Регион проживания</label>
+          <select class="region-select" id="region" onchange="checkStep2()">
+            <option value="">Выберите регион</option>
+            <option value="20330">Москва (ПМ ≈ 20 330 ₽)</option>
+            <option value="18164">Московская область (ПМ ≈ 18 164 ₽)</option>
+            <option value="18832">Санкт-Петербург (ПМ ≈ 18 832 ₽)</option>
+            <option value="16024">Краснодарский край (ПМ ≈ 16 024 ₽)</option>
+            <option value="17100">Новосибирская область (ПМ ≈ 17 100 ₽)</option>
+            <option value="16666">Свердловская область (ПМ ≈ 16 666 ₽)</option>
+            <option value="16500">Ростовская область (ПМ ≈ 16 500 ₽)</option>
+            <option value="15800">Нижегородская область (ПМ ≈ 15 800 ₽)</option>
+            <option value="16200">Красноярский край (ПМ ≈ 16 200 ₽)</option>
+            <option value="17500">Республика Татарстан (ПМ ≈ 17 500 ₽)</option>
+            <option value="16800">Самарская область (ПМ ≈ 16 800 ₽)</option>
+            <option value="15600">Воронежская область (ПМ ≈ 15 600 ₽)</option>
+            <option value="18371">Другой регион (средний ПМ ≈ 18 371 ₽)</option>
+          </select>
+        </div>
+
+        <div class="nav">
+          <button class="btn-back" onclick="goStep(1)">← Назад</button>
+          <button class="btn-next" id="next2" onclick="goStep(3)" disabled>Продолжить →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: Ситуации -->
+    <div class="step-screen hidden" id="step3">
+      <div class="card">
+        <div class="card-label">Шаг 3</div>
+        <h2>Выберите всё, что относится к вашей семье</h2>
+        <div class="hint">Можно выбрать несколько вариантов</div>
+        <div class="options" id="multiOpts">
+          <button class="opt multi" data-val="pregnant" onclick="toggleMulti(this)">
+            <span class="opt-icon">🤰</span>
+            <div style="flex:1">Беременность (или планируете)</div>
+            <span class="opt-check"></span>
+          </button>
+          <button class="opt multi" data-val="matcap" onclick="toggleMulti(this)">
+            <span class="opt-icon">👶</span>
+            <div style="flex:1">Не тратили материнский капитал (или только часть)</div>
+            <span class="opt-check"></span>
+          </button>
+          <button class="opt multi" data-val="business" onclick="toggleMulti(this)">
+            <span class="opt-icon">💼</span>
+            <div style="flex:1">Хотите открыть своё дело или развить хозяйство</div>
+            <span class="opt-check"></span>
+          </button>
+          <button class="opt multi" data-val="unemployed" onclick="toggleMulti(this)">
+            <span class="opt-icon">📋</span>
+            <div style="flex:1">Один из взрослых не работает официально</div>
+            <span class="opt-check"></span>
+          </button>
+          <button class="opt multi" data-val="highutil" onclick="toggleMulti(this)">
+            <span class="opt-icon">⚡</span>
+            <div style="flex:1">Коммуналка забирает больше 20% дохода</div>
+            <span class="opt-check"></span>
+          </button>
+          <button class="opt multi" data-val="none" onclick="toggleMulti(this)">
+            <span class="opt-icon">🔘</span>
+            <div style="flex:1">Ничего из перечисленного</div>
+            <span class="opt-check"></span>
+          </button>
+        </div>
+        <div class="nav">
+          <button class="btn-back" onclick="goStep(2)">← Назад</button>
+          <button class="btn-next" onclick="goStep(4)">Продолжить →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4: Имущество -->
+    <div class="step-screen hidden" id="step4">
+      <div class="card">
+        <div class="card-label">Шаг 4</div>
+        <h2>Сколько автомобилей у вашей семьи?</h2>
+        <div class="hint">Учитываются все машины, оформленные на любого члена семьи</div>
+        <div class="options">
+          <button class="opt" data-val="0" onclick="selectOpt(this,'q4')">
+            <span class="opt-icon">🚶</span> Нет автомобилей
+            <span class="opt-check"></span>
+          </button>
+          <button class="opt" data-val="1" onclick="selectOpt(this,'q4')">
+            <span class="opt-icon">🚗</span> 1 автомобиль
+            <span class="opt-check"></span>
+          </button>
+          <button class="opt" data-val="2" onclick="selectOpt(this,'q4')">
+            <span class="opt-icon">🚗🚗</span> 2 и более автомобиля
+            <span class="opt-check"></span>
+          </button>
+        </div>
+        <div class="nav">
+          <button class="btn-back" onclick="goStep(3)">← Назад</button>
+          <button class="btn-next" id="next4" onclick="goStep(5)" disabled>Продолжить →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5: Нулевой доход -->
+    <div class="step-screen hidden" id="step5">
+      <div class="card">
+        <div class="card-label">Шаг 5</div>
+        <h2>Есть ли у всех взрослых официальный доход или уважительная причина его отсутствия?</h2>
+        <div class="hint">Уважительные причины: декрет, учёба, уход за инвалидом или пожилым, армия, официальная безработица (ЦЗН)</div>
+        <div class="options">
+          <button class="opt" data-val="yes" onclick="selectOpt(this,'q5')">
+            <span class="opt-icon">✅</span>
+            <div style="flex:1">Да, все работают или есть уважительная причина</div>
+            <span class="opt-check"></span>
+          </button>
+          <button class="opt" data-val="partial" onclick="selectOpt(this,'q5')">
+            <span class="opt-icon">⚠️</span>
+            <div style="flex:1">Частично, у кого-то нет дохода и нет очевидной причины</div>
+            <span class="opt-check"></span>
+          </button>
+          <button class="opt" data-val="no" onclick="selectOpt(this,'q5')">
+            <span class="opt-icon">❌</span>
+            <div style="flex:1">Нет, кто-то не работает без официальной причины</div>
+            <span class="opt-check"></span>
+          </button>
+        </div>
+        <div class="nav">
+          <button class="btn-back" onclick="goStep(4)">← Назад</button>
+          <button class="btn-next" id="next5" onclick="showResult()" disabled>Рассчитать →</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /quiz -->
+
+  <!-- RESULT -->
+  <div id="result" class="hidden">
+
+    <div class="result-hero">
+      <h2>Потенциальные выплаты вашей семье</h2>
+      <div class="result-total" id="totalAmount">Loading...</div>
+      <div class="result-note" id="resultNote"></div>
+    </div>
+
+    <div class="benefits" id="benefitsList"></div>
+
+    <div class="courses-header">📚 Рекомендуемые уроки курса</div>
+    <div class="courses" id="coursesList"></div>
+
+    <div class="alert orange" id="alertBlock" style="display:none">
+      <span>⚠️</span>
+      <p id="alertText"></p>
+    </div>
+
+    <div class="cta-group">
+      <a href="https://t.me/ElenaKravtsova28?text=Здравствуйте%21%20Хочу%20записаться%20на%20консультацию" target="_blank" class="cta-main">
+        💬 Записаться на консультацию
+      </a>
+      <a href="https://t.me/ElenaKravtsova28" target="_blank" class="cta-alt">
+        📚 Перейти к курсу POSOBIYARU
+      </a>
+    </div>
+    <button class="cta-restart" onclick="restart()">← Пересчитать заново</button>
+
+    <div class="footer-note">
+      Расчёт носит ознакомительный характер. Точные суммы зависят от региона и индивидуальной ситуации.<br>
+      Составлено: <strong>Елена Кравцова</strong>, Юрист по пособиям, POSOBIYARU · Июль 2026
+    </div>
+
+  </div>
+
+</div><!-- /page -->
+
+<script>
+// ── STATE ──
+const S = {
+  q1: null,   // кол-во детей
+  income: 0,
+  family: 0,
+  region: 0,  // ПМ региона
+  multi: new Set(),
+  q4: null,   // кол-во авто
+  q5: null,   // нулевой доход
+};
+
+// ── NAVIGATION ──
+function goStep(n) {
+  document.querySelectorAll('.step-screen').forEach(el => el.classList.add('hidden'));
+  document.getElementById('step' + n).classList.remove('hidden');
+  updateProgress(n);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updateProgress(n) {
+  const titles = ['','Семья и дети','Доход','Ситуация','Имущество','Последний шаг'];
+  document.getElementById('progressTitle').textContent = 'Вопрос ' + n + ' из 5, ' + titles[n];
+  const pct = (n / 5 * 100).toFixed(0);
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+// ── SINGLE SELECT ──
+function selectOpt(el, key) {
+  el.closest('.options').querySelectorAll('.opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  if (key === 'q1') { S.q1 = +el.dataset.val; document.getElementById('next1').disabled = false; }
+  if (key === 'q4') { S.q4 = +el.dataset.val; document.getElementById('next4').disabled = false; }
+  if (key === 'q5') { S.q5 = el.dataset.val;  document.getElementById('next5').disabled = false; }
+}
+
+// ── MULTI SELECT ──
+function toggleMulti(el) {
+  const val = el.dataset.val;
+  if (val === 'none') {
+    // сброс остальных
+    document.querySelectorAll('#multiOpts .opt').forEach(o => o.classList.remove('selected'));
+    S.multi.clear();
+    el.classList.add('selected');
+    S.multi.add('none');
+  } else {
+    document.querySelector('#multiOpts [data-val="none"]').classList.remove('selected');
+    S.multi.delete('none');
+    el.classList.toggle('selected');
+    if (el.classList.contains('selected')) S.multi.add(val);
+    else S.multi.delete(val);
+  }
+}
+
+// ── STEP 2 VALIDATION ──
+function checkStep2() {
+  S.income = +document.getElementById('income').value || 0;
+  S.family = +document.getElementById('family_size').value || 0;
+  S.region = +document.getElementById('region').value || 0;
+  document.getElementById('next2').disabled = !(S.income > 0 && S.family > 0 && S.region > 0);
+}
+
+// ── CALC LOGIC ──
+function calcPerCapita() {
+  return S.family > 0 ? S.income / S.family : 0;
+}
+
+function getPmChild() {
+  // ПМ на детей ≈ ПМ для трудосп. * 0.89 (федеральная пропорция)
+  return Math.round(S.region * 0.89);
+}
+
+function getEdinoeStatus() {
+  const perCap = calcPerCapita();
+  const pm = S.region;
+  const hasZeroIssue = S.q5 === 'no';
+  const hasCars2 = S.q4 >= 2;
+  if (S.q1 === 0) return {eligible: false, reason: 'Нет детей до 17 лет'};
+  if (hasCars2) return {eligible: false, reason: 'Два автомобиля и более, имущественный ценз'};
+  if (hasZeroIssue) return {eligible: 'partial', reason: 'Нарушено правило нулевого дохода, нужна уважительная причина'};
+  if (perCap < pm) return {eligible: true};
+  return {eligible: false, reason: `Доход на человека (${Math.round(perCap).toLocaleString('ru')} ₽) превышает ПМ региона`};
+}
+
+function getEdinoeAmount() {
+  const pmChild = getPmChild();
+  const perCap = calcPerCapita();
+  const pm = S.region;
+  let pct = 50;
+  // упрощённая логика ступеней
+  if (perCap + pmChild * 0.5 < pm) pct = 75;
+  if (perCap + pmChild * 0.75 < pm) pct = 100;
+  return {pct, monthly: Math.round(pmChild * pct / 100) * S.q1};
+}
+
+// ── SHOW RESULT ──
+function showResult() {
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('result').classList.remove('hidden');
+  document.getElementById('progressWrap').classList.add('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+
+  const edinoe = getEdinoeStatus();
+  const edinoeAmt = getEdinoeAmount();
+  const pmChild = getPmChild();
+  const isMultidetniy = S.q1 >= 3;
+
+  // ── СПИСОК ПОСОБИЙ ──
+  const benefits = [];
+
+  // 1. Единое пособие
+  if (edinoe.eligible === true) {
+    benefits.push({
+      icon:'👶', name:'Единое пособие на детей', badge:'green', badgeText:'Положено',
+      amount:`${edinoeAmt.monthly.toLocaleString('ru')} ₽/мес`,
+      desc:`${edinoeAmt.pct}% от ПМ, на ${S.q1} ${plural(S.q1,'ребёнка','детей','детей')}, ${Math.round(edinoeAmt.monthly*12).toLocaleString('ru')} ₽ в год`,
+      avail: true
+    });
+  } else if (edinoe.eligible === 'partial') {
+    benefits.push({
+      icon:'👶', name:'Единое пособие на детей', badge:'orange', badgeText:'Возможно',
+      amount:`до ${(Math.round(pmChild) * S.q1).toLocaleString('ru')} ₽/мес`,
+      desc:'Нужно разобраться с правилом нулевого дохода', avail: true
+    });
+  } else if (S.q1 > 0) {
+    benefits.push({
+      icon:'👶', name:'Единое пособие на детей', badge:null,
+      amount:'Не положено', desc: edinoe.reason || '', avail: false
+    });
+  }
+
+  // 2. Выплата беременным
+  if (S.multi.has('pregnant')) {
+    const pmWorking = Math.round(S.region * 1.12);
+    const pregnAmt = Math.round(pmWorking * 0.5);
+    benefits.push({
+      icon:'🤰', name:'Выплата беременным', badge:'green', badgeText:'Может быть положена',
+      amount:`около ${pregnAmt.toLocaleString('ru')} ₽/мес`,
+      desc:'Если встали на учёт до 12 недель и доход ниже ПМ', avail: true
+    });
+  }
+
+  // 3. Маткапитал
+  if (S.multi.has('matcap') && S.q1 >= 1) {
+    const matAmt = S.q1 === 1 ? 728921 : 963243;
+    benefits.push({
+      icon:'💰', name:'Материнский капитал', badge:'green', badgeText:'Остаток',
+      amount:`${matAmt.toLocaleString('ru')} ₽`,
+      desc:'Можно направить на жильё, образование или пенсию', avail: true
+    });
+  }
+
+  // 4. Соцконтракт
+  if (S.multi.has('business')) {
+    benefits.push({
+      icon:'🏪', name:'Социальный контракт', badge:'green', badgeText:'Подходит',
+      amount:'до 350 000 ₽',
+      desc:'Единовременно на открытие бизнеса или хозяйства', avail: true
+    });
+  }
+
+  // 5. Субсидия ЖКХ
+  if (S.multi.has('highutil')) {
+    benefits.push({
+      icon:'⚡', name:'Субсидия ЖКХ', badge:'green', badgeText:'Вероятно положена',
+      amount:'от 500 до 5 000 ₽/мес',
+      desc:'Расходы на ЖКХ превышают 22% дохода', avail: true
+    });
+  }
+
+  // 6. Льготы многодетным
+  if (isMultidetniy) {
+    benefits.push({
+      icon:'👨‍👩‍👧‍👦', name:'Льготы многодетным', badge:'green', badgeText:'Положены',
+      amount:'до 450 000 ₽ + льготы',
+      desc:'Погашение ипотеки, компенсация ЖКХ 30–50%, льготы к школе', avail: true
+    });
+  }
+
+  // ── ИТОГО ──
+  let totalMin = 0;
+  benefits.forEach(b => {
+    if (b.avail && b.badge === 'green') {
+      const match = b.amount.match(/[\d\s]+/);
+      if (match) totalMin += parseInt(match[0].replace(/\s/g,'')) || 0;
+    }
+  });
+
+  // ── RENDER BENEFITS ──
+  const bl = document.getElementById('benefitsList');
+  bl.innerHTML = '';
+  if (benefits.length === 0) {
+    bl.innerHTML = '<div class="card" style="text-align:center;color:var(--gray);">По введённым данным пособий не найдено.<br>Возможно, стоит проконсультироваться индивидуально.</div>';
+  } else {
+    benefits.forEach(b => {
+      bl.innerHTML += `
+      <div class="benefit ${b.avail?'':'unavail'}">
+        <div class="benefit-icon">${b.icon}</div>
+        <div class="benefit-info">
+          <div class="benefit-name">${b.name}${b.badge?`<span class="benefit-badge badge-${b.badge}">${b.badgeText}</span>`:''}</div>
+          <div class="benefit-desc">${b.desc}</div>
+        </div>
+        <div class="benefit-amount">${b.amount}</div>
+      </div>`;
+    });
+  }
+
+  // ── TOTAL ──
+  const avail = benefits.filter(b => b.avail && b.badge === 'green').length;
+  if (avail > 0) {
+    document.getElementById('totalAmount').innerHTML = `${avail} ${plural(avail,'выплата','выплаты','выплат')} <em>найдено</em>`;
+    document.getElementById('resultNote').textContent = 'Прокрутите вниз, там уроки, которые помогут их оформить';
+  } else {
+    document.getElementById('totalAmount').innerHTML = 'Нужна <em>консультация</em>';
+    document.getElementById('resultNote').textContent = 'По вашим данным автоматический расчёт затруднён';
+  }
+
+  // ── ALERT ──
+  const alerts = [];
+  if (edinoe.eligible === 'partial' || S.q5 === 'partial') alerts.push('Правило нулевого дохода: кому-то из взрослых нужно встать на учёт в ЦЗН или зарегистрироваться самозанятым.');
+  if (S.q4 >= 2) alerts.push('Два автомобиля могут стать причиной отказа в едином пособии. Рассмотрите снятие одного с учёта.');
+  if (alerts.length) {
+    document.getElementById('alertBlock').style.display = 'flex';
+    document.getElementById('alertText').textContent = alerts.join(' ');
+  }
+
+  // ── COURSES ──
+  const allCourses = [
+    {num:'1', icon:'📋', title:'Какие выплаты вам положены', tag:'Модуль 1 · Урок 1', reason:'Обзор всех пособий, с чего начать', show: true},
+    {num:'2', icon:'💰', title:'Единое пособие: что это такое', tag:'Модуль 1 · Урок 2', reason:'Суммы, сроки, как подать', show: S.q1 > 0},
+    {num:'3', icon:'📊', title:'Как СФР считает ваш доход', tag:'Модуль 1 · Урок 3', reason:'Формула, что входит в расчёт и что нет', show: S.q1 > 0},
+    {num:'4', icon:'📅', title:'Когда подавать, чтобы получить максимум', tag:'Модуль 1 · Урок 4', reason:'Принцип сдвигающегося окна, ключевой лайфхак', show: S.q1 > 0},
+    {num:'5', icon:'⚖️', title:'Правило нулевого дохода', tag:'Модуль 1 · Урок 5', reason:'Важно, если кто-то не работает официально', show: S.multi.has('unemployed') || S.q5 !== 'yes'},
+    {num:'6', icon:'🏠', title:'Имущественный ценз', tag:'Модуль 1 · Урок 6', reason:'Как имущество влияет на право на пособие', show: S.q4 >= 2 || true},
+    {num:'SC', icon:'🏪', title:'Социальный контракт, пошаговый план', tag:'Бонусный урок', reason:'Актуально: хотите открыть своё дело', show: S.multi.has('business')},
+  ];
+
+  const cl = document.getElementById('coursesList');
+  cl.innerHTML = '';
+  let shown = 0;
+  allCourses.forEach(c => {
+    if (c.show && shown < 6) {
+      cl.innerHTML += `
+      <div class="course">
+        <div class="course-num">${c.num}</div>
+        <div class="course-body">
+          <div class="course-title">${c.title}</div>
+          <div class="course-tag">${c.tag}</div>
+          <div class="course-reason">${c.reason}</div>
+        </div>
+        <div class="course-icon">${c.icon}</div>
+      </div>`;
+      shown++;
+    }
+  });
+}
+
+// ── HELPERS ──
+function plural(n, one, few, many) {
+  n = Math.abs(n) % 100;
+  const n1 = n % 10;
+  if (n > 10 && n < 20) return many;
+  if (n1 > 1 && n1 < 5) return few;
+  if (n1 === 1) return one;
+  return many;
+}
+
+function restart() {
+  S.q1 = null; S.income = 0; S.family = 0; S.region = 0;
+  S.multi = new Set(); S.q4 = null; S.q5 = null;
+  document.querySelectorAll('.opt').forEach(o => o.classList.remove('selected'));
+  ['income','family_size'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('region').value = '';
+  document.getElementById('next1').disabled = true;
+  document.getElementById('next2').disabled = true;
+  document.getElementById('next4').disabled = true;
+  document.getElementById('next5').disabled = true;
+  document.getElementById('alertBlock').style.display = 'none';
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+  document.getElementById('progressWrap').classList.remove('hidden');
+  goStep(1);
+}
+</script>
+</body>
+</html>
